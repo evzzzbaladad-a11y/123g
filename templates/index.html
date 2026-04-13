@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Guess the Number</title>
+<style>
+body{font-family:Arial;background:black;color:white;text-align:center;}
+.card{background:#111;width:420px;margin:auto;padding:30px;margin-top:70px;border-radius:15px;box-shadow:0 0 20px white;}
+button{padding:10px 20px;border:none;background:white;border-radius:10px;cursor:pointer;}
+input{padding:10px;border-radius:8px;border:none;text-align:center;}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h1>🎯 Guess the Number</h1>
+
+<div id="menu">
+<button onclick="createRoom()">Create Room</button><br><br>
+<input id="roomCode" placeholder="Enter Room Code">
+<button onclick="joinRoom()">Join Room</button>
+<p id="roomDisplay"></p>
+</div>
+
+<div id="game" style="display:none">
+<p>Lives: <span id="lives">10</span></p>
+<input id="guess" type="number">
+<br><br>
+<button onclick="makeGuess()">Guess</button>
+<p id="result"></p>
+<button onclick="location.reload()">Return</button>
+</div>
+
+</div>
+
+<script>
+let room="", player=""
+
+async function createRoom(){
+let res = await fetch("/create_room",{method:"POST"})
+let data = await res.json()
+room = data.room
+player = data.player
+document.getElementById("roomDisplay").innerHTML="Room: "+room
+document.getElementById("game").style.display="block"
+}
+
+async function joinRoom(){
+room = document.getElementById("roomCode").value
+let res = await fetch("/join_room",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({room:room})
+})
+let data = await res.json()
+if(data.status=="joined"){
+player = data.player
+document.getElementById("menu").style.display="none"
+document.getElementById("game").style.display="block"
+}else alert("Failed")
+}
+
+async function makeGuess(){
+let g = document.getElementById("guess").value
+
+let res = await fetch("/guess",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({room:room,guess:g,player:player})
+})
+let data = await res.json()
+
+document.getElementById("lives").innerText=data.lives
+
+if(data.result=="higher") result.innerText="Higher"
+else if(data.result=="lower") result.innerText="Lower"
+else if(data.result=="correct") result.innerText="Correct! "+data.number
+else if(data.result=="lost") result.innerText="You lost! "+data.number
+
+// AUTO CLEAR INPUT (FIXED)
+document.getElementById("guess").value=""
+}
+</script>
+
+</body>
+</html>
